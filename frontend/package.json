@@ -15,22 +15,22 @@
   "dependencies": {
     "@anarkisti/igyb": "^0.5.0",
     "@emotion/react": "^11.14.0",
-    "@tanstack/react-router": "^1.170.45",
+    "@tanstack/react-router": "^1.170.46",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "swr": "^2.5.1",
     "usehooks-ts": "^3.1.1"
   },
   "devDependencies": {
-    "@anarkisti/biome-config": "^1.0.0",
-    "@biomejs/biome": "^2.5.15",
-    "@tanstack/router-plugin": "^1.168.47",
-    "@types/react": "^19.3.0",
+    "@anarkisti/biome-config": "^1.1.1",
+    "@biomejs/biome": "^2.6.10",
+    "@tanstack/router-plugin": "^1.170.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.3.4"
+    "vite": "^8.4.1"
   },
   "packageManager": "yarn@4.16.0"
 }
