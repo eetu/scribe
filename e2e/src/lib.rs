@@ -253,21 +253,20 @@ fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-/// Locate a built workspace binary next to the test executable
-/// (`target/<profile>/<name>`).
+/// The binary is in `target/<profile>/`, some levels above the test executable. Cargo
+/// versions differ in how many: the executable is in `deps/` or in
+/// `build/<package>/<hash>/out/`.
 fn bin(name: &str) -> PathBuf {
-    let mut dir = std::env::current_exe().expect("current_exe");
-    dir.pop(); // the test binary itself
-    if dir.ends_with("deps") {
-        dir.pop();
-    }
-    let p = dir.join(name);
-    assert!(
-        p.exists(),
-        "missing binary {name} at {p:?} — run `cargo build -p scribe-backend \
-         -p scribe-press -p scribe-shelf` first",
-    );
-    p
+    let exe = std::env::current_exe().expect("current_exe");
+    exe.ancestors()
+        .map(|dir| dir.join(name))
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| {
+            panic!(
+                "missing binary {name} above {exe:?} — run `cargo build -p scribe-backend \
+                 -p scribe-press -p scribe-shelf` first"
+            )
+        })
 }
 
 async fn wait_listening(http: &reqwest::Client, url: &str, name: &str) {
