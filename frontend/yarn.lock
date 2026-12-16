@@ -664,123 +664,123 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oxc-project/types@npm:0.160.0, @oxc-project/types@npm:=0.160.0":
-  version: 0.160.0
-  resolution: "@oxc-project/types@npm:0.160.0"
-  checksum: 10/60139ff418ea5e4c10a5fa745d36bbf48b1a2b7540cd36f94bea8fb5388ded03fc0615cb639d50ca1eb58c5589f25a300b59ff5b2bb24385d947a118ffe24401
+"@oxc-project/types@npm:0.161.0, @oxc-project/types@npm:=0.161.0":
+  version: 0.161.0
+  resolution: "@oxc-project/types@npm:0.161.0"
+  checksum: 10/d43ae5912679f13ebdccc38c1737241a15b8c7d4d47744d6b918c5aabfb2f9da0a78760f83f5dbc658cd72a6b5eac0a7b491a44da1078a565529b69346d88991
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm-eabi@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-android-arm-eabi@npm:1.3.4"
+"@rolldown/binding-android-arm-eabi@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-android-arm-eabi@npm:1.4.0"
   conditions: os=android & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm64@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-android-arm64@npm:1.3.4"
+"@rolldown/binding-android-arm64@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-android-arm64@npm:1.4.0"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-arm64@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-darwin-arm64@npm:1.3.4"
+"@rolldown/binding-darwin-arm64@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-darwin-arm64@npm:1.4.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-x64@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-darwin-x64@npm:1.3.4"
+"@rolldown/binding-darwin-x64@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-darwin-x64@npm:1.4.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-freebsd-x64@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-freebsd-x64@npm:1.3.4"
+"@rolldown/binding-freebsd-x64@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-freebsd-x64@npm:1.4.0"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm-gnueabihf@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.3.4"
+"@rolldown/binding-linux-arm-gnueabihf@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.4.0"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-gnu@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.3.4"
+"@rolldown/binding-linux-arm64-gnu@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.4.0"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-musl@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.3.4"
+"@rolldown/binding-linux-arm64-musl@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.4.0"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-ppc64-gnu@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.3.4"
+"@rolldown/binding-linux-ppc64-gnu@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.4.0"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-s390x-gnu@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.3.4"
+"@rolldown/binding-linux-s390x-gnu@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.4.0"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-gnu@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.3.4"
+"@rolldown/binding-linux-x64-gnu@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.4.0"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-musl@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-linux-x64-musl@npm:1.3.4"
+"@rolldown/binding-linux-x64-musl@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-linux-x64-musl@npm:1.4.0"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-openharmony-arm64@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-openharmony-arm64@npm:1.3.4"
+"@rolldown/binding-openharmony-arm64@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-openharmony-arm64@npm:1.4.0"
   conditions: os=openharmony & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-wasm32-wasi@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-wasm32-wasi@npm:1.3.4"
+"@rolldown/binding-wasm32-wasi@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-wasm32-wasi@npm:1.4.0"
   dependencies:
-    "@oxc-project/types": "npm:0.160.0"
+    "@oxc-project/types": "npm:0.161.0"
   conditions: cpu=wasm32
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-arm64-msvc@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.3.4"
+"@rolldown/binding-win32-arm64-msvc@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.4.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-x64-msvc@npm:1.3.4":
-  version: 1.3.4
-  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.3.4"
+"@rolldown/binding-win32-x64-msvc@npm:1.4.0":
+  version: 1.4.0
+  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.4.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -806,18 +806,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-router@npm:^1.170.46":
-  version: 1.170.46
-  resolution: "@tanstack/react-router@npm:1.170.46"
+"@tanstack/react-router@npm:^1.171.0":
+  version: 1.171.0
+  resolution: "@tanstack/react-router@npm:1.171.0"
   dependencies:
     "@tanstack/history": "npm:1.162.5"
     "@tanstack/react-store": "npm:^0.11.2"
-    "@tanstack/router-core": "npm:1.171.39"
+    "@tanstack/router-core": "npm:1.172.0"
     isbot: "npm:^5.1.22"
   peerDependencies:
     react: ">=18.0.0 || >=19.0.0"
     react-dom: ">=18.0.0 || >=19.0.0"
-  checksum: 10/73f31be010cf90986bc71cc8e7af7115ba97af880958576dd6df2ca624b58b1255796cb9d8f249468a6ad2a609ed3b24ac2bf800df28b91a92d477015371bf52
+  checksum: 10/9b5dec8c0c3acd7ef20fd3c097123beab7d3b512ddeb602114d14a950ad055543b8eeb5f62c520cb353e0533dc4908c5df2da2b55e27cc30ec86e10c2ab8ad45
   languageName: node
   linkType: hard
 
@@ -834,50 +834,50 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/router-core@npm:1.171.39":
-  version: 1.171.39
-  resolution: "@tanstack/router-core@npm:1.171.39"
+"@tanstack/router-core@npm:1.172.0":
+  version: 1.172.0
+  resolution: "@tanstack/router-core@npm:1.172.0"
   dependencies:
     "@tanstack/history": "npm:1.162.5"
     cookie-es: "npm:^3.0.0"
     seroval: "npm:^1.6.7"
     seroval-plugins: "npm:^1.6.7"
-  checksum: 10/897947814fd938a4b55a8c14c76a98ffbbc2d87d66f242653e27bad997ea92f12d729faa9cbabdb7d96ece35df7186ea73c2193620ce5779c3ee53b66b9b7822
+  checksum: 10/790ea61b84f753815b97b3e1ac3d513029bfa49871909cfba576511e8a3fddc795a30f378e572a1d5d8035924bd2e201c0f14e580593a7b367202048b5cad1e4
   languageName: node
   linkType: hard
 
-"@tanstack/router-generator@npm:1.169.0":
-  version: 1.169.0
-  resolution: "@tanstack/router-generator@npm:1.169.0"
+"@tanstack/router-generator@npm:1.169.1":
+  version: 1.169.1
+  resolution: "@tanstack/router-generator@npm:1.169.1"
   dependencies:
     "@babel/types": "npm:^7.29.8"
-    "@tanstack/router-core": "npm:1.171.39"
+    "@tanstack/router-core": "npm:1.172.0"
     "@tanstack/router-utils": "npm:1.163.0"
     "@tanstack/virtual-file-routes": "npm:1.162.0"
     jiti: "npm:^2.7.0"
     magic-string: "npm:^0.30.21"
     prettier: "npm:^3.9.6"
     zod: "npm:^4.5.4"
-  checksum: 10/5b89950456a60bbd3f1a525fe1baed2e7a0b084a07d1305de5170a41f80830805e4d63c30ed27d9ba5e3c129dfe6375cf9690815e67d92f853e7ded22bf3aafe
+  checksum: 10/8b1b818b01088d12d598efd34d7985c29aa9c5c1abada3a8ae02fbfee4ca4c20f0abcf850d54de91dceeb1bd431265292ddab743fe16805d53136ec935252f51
   languageName: node
   linkType: hard
 
-"@tanstack/router-plugin@npm:^1.170.0":
-  version: 1.170.0
-  resolution: "@tanstack/router-plugin@npm:1.170.0"
+"@tanstack/router-plugin@npm:^1.170.1":
+  version: 1.170.1
+  resolution: "@tanstack/router-plugin@npm:1.170.1"
   dependencies:
     "@babel/core": "npm:^7.29.7"
     "@babel/template": "npm:^7.29.7"
     "@babel/types": "npm:^7.29.8"
-    "@tanstack/router-core": "npm:1.171.39"
-    "@tanstack/router-generator": "npm:1.169.0"
+    "@tanstack/router-core": "npm:1.172.0"
+    "@tanstack/router-generator": "npm:1.169.1"
     "@tanstack/router-utils": "npm:1.163.0"
     chokidar: "npm:^5.0.0"
     unplugin: "npm:^3.5.0"
     zod: "npm:^4.5.4"
   peerDependencies:
     "@rsbuild/core": ">=1.0.2 || ^2.0.0"
-    "@tanstack/react-router": ^1.170.46
+    "@tanstack/react-router": ^1.171.0
     vite: ">=6.0.0"
     vite-plugin-solid: ^2.11.10 || ^3.0.0-0
     webpack: ">=5.92.0"
@@ -892,7 +892,7 @@ __metadata:
       optional: true
     webpack:
       optional: true
-  checksum: 10/00505320f4b64d3ac9619f6656a1ecc9d1d2accc9baaab6d449478353aa97e018e9ca1418797165cfb8d8e42b050f0e442222b2f50e0e4c93bbc794b9389a386
+  checksum: 10/94f25556fb22dc19d8b8267ce79ae215fc377bf9e5072107e6f5a2e3e665db8c91336635ae7ba1116e66874e4b7582b084c2a388ae3bedb6f6984d8a0ab45e6c
   languageName: node
   linkType: hard
 
@@ -1741,27 +1741,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.3.4":
-  version: 1.3.4
-  resolution: "rolldown@npm:1.3.4"
+"rolldown@npm:~1.4.0":
+  version: 1.4.0
+  resolution: "rolldown@npm:1.4.0"
   dependencies:
-    "@oxc-project/types": "npm:=0.160.0"
-    "@rolldown/binding-android-arm-eabi": "npm:1.3.4"
-    "@rolldown/binding-android-arm64": "npm:1.3.4"
-    "@rolldown/binding-darwin-arm64": "npm:1.3.4"
-    "@rolldown/binding-darwin-x64": "npm:1.3.4"
-    "@rolldown/binding-freebsd-x64": "npm:1.3.4"
-    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.3.4"
-    "@rolldown/binding-linux-arm64-gnu": "npm:1.3.4"
-    "@rolldown/binding-linux-arm64-musl": "npm:1.3.4"
-    "@rolldown/binding-linux-ppc64-gnu": "npm:1.3.4"
-    "@rolldown/binding-linux-s390x-gnu": "npm:1.3.4"
-    "@rolldown/binding-linux-x64-gnu": "npm:1.3.4"
-    "@rolldown/binding-linux-x64-musl": "npm:1.3.4"
-    "@rolldown/binding-openharmony-arm64": "npm:1.3.4"
-    "@rolldown/binding-wasm32-wasi": "npm:1.3.4"
-    "@rolldown/binding-win32-arm64-msvc": "npm:1.3.4"
-    "@rolldown/binding-win32-x64-msvc": "npm:1.3.4"
+    "@oxc-project/types": "npm:=0.161.0"
+    "@rolldown/binding-android-arm-eabi": "npm:1.4.0"
+    "@rolldown/binding-android-arm64": "npm:1.4.0"
+    "@rolldown/binding-darwin-arm64": "npm:1.4.0"
+    "@rolldown/binding-darwin-x64": "npm:1.4.0"
+    "@rolldown/binding-freebsd-x64": "npm:1.4.0"
+    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.4.0"
+    "@rolldown/binding-linux-arm64-gnu": "npm:1.4.0"
+    "@rolldown/binding-linux-arm64-musl": "npm:1.4.0"
+    "@rolldown/binding-linux-ppc64-gnu": "npm:1.4.0"
+    "@rolldown/binding-linux-s390x-gnu": "npm:1.4.0"
+    "@rolldown/binding-linux-x64-gnu": "npm:1.4.0"
+    "@rolldown/binding-linux-x64-musl": "npm:1.4.0"
+    "@rolldown/binding-openharmony-arm64": "npm:1.4.0"
+    "@rolldown/binding-wasm32-wasi": "npm:1.4.0"
+    "@rolldown/binding-win32-arm64-msvc": "npm:1.4.0"
+    "@rolldown/binding-win32-x64-msvc": "npm:1.4.0"
     "@rolldown/pluginutils": "npm:^1.0.0"
   dependenciesMeta:
     "@rolldown/binding-android-arm-eabi":
@@ -1798,7 +1798,7 @@ __metadata:
       optional: true
   bin:
     rolldown: ./bin/cli.mjs
-  checksum: 10/34dd025ede37ead205a38f28434a1d6619b24c7b9b687857e1e21fd1938e86b8c69ac80d083e6ac5b840e6fb6aef076457cf52e4965729a9fb3338fbc1dd33f4
+  checksum: 10/dd69d0ad01b1ec21ae61bb091ef3d017fb77b1aa4055cc93e091b197fa6147fcd9a93bb3346ff3dbf82f87cb8a6b3b13c144aa07d9578d9f019f969fcb2010d0
   languageName: node
   linkType: hard
 
@@ -1817,8 +1817,8 @@ __metadata:
     "@anarkisti/igyb": "npm:^0.5.0"
     "@biomejs/biome": "npm:^2.6.10"
     "@emotion/react": "npm:^11.14.0"
-    "@tanstack/react-router": "npm:^1.170.46"
-    "@tanstack/router-plugin": "npm:^1.170.0"
+    "@tanstack/react-router": "npm:^1.171.0"
+    "@tanstack/router-plugin": "npm:^1.170.1"
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
     "@vitejs/plugin-react": "npm:^6.3.1"
@@ -1828,7 +1828,7 @@ __metadata:
     swr: "npm:^2.5.1"
     typescript: "npm:^6.0.3"
     usehooks-ts: "npm:^3.1.1"
-    vite: "npm:^8.4.1"
+    vite: "npm:^8.4.2"
   languageName: unknown
   linkType: soft
 
@@ -2044,20 +2044,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.4.1":
-  version: 8.4.1
-  resolution: "vite@npm:8.4.1"
+"vite@npm:^8.4.2":
+  version: 8.4.2
+  resolution: "vite@npm:8.4.2"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
     napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
     postcss: "npm:^8.5.34"
-    rolldown: "npm:~1.3.4"
+    rolldown: "npm:~1.4.0"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
-    "@vitejs/devtools": ^0.7.1 || ^0.8.0
+    "@vitejs/devtools": ^0.7.1 || ^0.8.0 || ^0.9.0
     esbuild: ^0.27.0 || ^0.28.0
     jiti: ">=1.21.0"
     less: ^4.0.0
@@ -2100,7 +2100,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10/27255dcf0ad1ce5e8b53c560160713db1a4a8bf76f6b6469fd0f8a7d3db7ad1cec91a8cb71c1d48c22eec11d568d91a20db8a79f087d1f590159dd3fee617b0c
+  checksum: 10/89215daa4890f84b1050ad655b563e80c1aab0f04754531fe6ef251bfc9fec90b4693a1279882db120168118977d336ded2728fbd1f1aa6e62d98c0e5cccd9a9
   languageName: node
   linkType: hard
 

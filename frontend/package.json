@@ -15,7 +15,7 @@
   "dependencies": {
     "@anarkisti/igyb": "^0.5.0",
     "@emotion/react": "^11.14.0",
-    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "swr": "^2.5.1",
@@ -24,13 +24,13 @@
   "devDependencies": {
     "@anarkisti/biome-config": "^1.1.1",
     "@biomejs/biome": "^2.6.10",
-    "@tanstack/router-plugin": "^1.170.0",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "packageManager": "yarn@4.16.0"
 }
