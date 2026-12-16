@@ -8,32 +8,56 @@ Self-hosted Audible mirror. Sibling product to [halo](../halo) and
 ```
 backend/         axum 0.8 (Pi-side), rusqlite, OIDC kanidm + DEV_AUTH
 press/           axum 0.8 ffmpeg worker (runs on any LAN host, incl. the Pi)
+shelf/           axum, optional read-only ABS-compatible API over scribe.db
 shared/          types shared between app + press (JobSpec, BookMeta, …)
 shim/            Python FastAPI sidecar wrapping mkb79/audible — auth + library + voucher
 frontend/        Vite + React 19 + Emotion + TanStack Router (file-based)
+e2e/             smoke suite that boots the real binaries (#[ignore]d, `just e2e`)
+docs/            user docs: setup, configuration (every env var), shelf
 .claude/skills/  scribe-design skill (visual language, brand)
 ```
 
 Per-area instructions in `backend/CLAUDE.md`, `press/CLAUDE.md`,
-`shim/CLAUDE.md`, `frontend/CLAUDE.md`.
+`shim/CLAUDE.md`, `frontend/CLAUDE.md`. A new or changed env var also goes in
+`docs/configuration.md`.
+
+## Download pipeline
+
+`backend/src/pipeline.rs`, one job at a time by default:
+
+1. The poller asks the shim for the newest purchases and diffs them against SQLite.
+2. GET shim `/accounts/{id}/books/{asin}/voucher` → content URL, key, IV, chapters.
+3. POST press `/jobs`. Press downloads the AAXC, decrypts and remuxes it.
+4. The backend polls `GET /jobs/{id}` until the job ends, and relays progress to the UI
+   over its own SSE route.
+5. GET `/jobs/{id}/aaxc` and `/jobs/{id}/m4b`, streamed to `.partial` files in the two
+   NAS trees and renamed when complete.
+6. The `.aaxc.scribe.json` sidecar is written, the press job is deleted, and
+   audiobookshelf is asked to rescan (`POST {ABS_URL}/api/libraries/{id}/scan`).
+
+A re-convert (`reconvert.rs`) is the same press job with
+`content_url = {SCRIBE_INTERNAL_URL}/internal/aaxc/{token}`. Press needs no special case
+for it. The token lives until the job ends, because press makes more than one request.
 
 ## Conventions
 
 - **Auth model.** Same as chat — kanidm OIDC, `DEV_AUTH=1` fallback for
-  local work. Every `/api/*` route except `/api/me` requires session cookie.
-  Per-user data isolation via `user_sub` claim — no admin role, no shared
-  state.
+  local work. Every `/api/*` route requires the session cookie.
+  Per-user data isolation via `accounts.profile_id` (one profile per OIDC
+  `sub`) — no admin role, no shared state. `shelf` ignores profiles.
 - **Audible state isolation.** Audible credentials live ONLY in
   `shim`. The Rust app talks to the shim over loopback; it never
   parses RSA private keys or Amazon cookies itself. If the shim is
   compromised or restarted, the app keeps working with cached library
   data; only new fetches fail.
 - **Two NAS trees, never mixed.**
-  - `SCRIBE_LIBRARY_DIR` holds canonical `Author/Title/Title.m4b` —
-    audiobookshelf points at this and only this.
+  - `SCRIBE_LIBRARY_DIR` holds canonical `Author/Series/#N - Title/Title.m4b`
+    (templated, see `filenaming.rs`) — audiobookshelf points at this and only
+    this.
   - `SCRIBE_ORIGINAL_DIR` holds the untouched `.aaxc`/`.aax` files as
-    downloaded from Audible plus their `.voucher` sidecars. ABS never
-    sees this tree. Useful for re-converting without re-downloading.
+    downloaded from Audible plus their `.aaxc.scribe.json` sidecars (key + IV
+    inside). ABS never sees this tree. Useful for re-converting without
+    re-downloading, also after Audible revokes the licence.
 - **Pi memory budget.** 1 GB total, shared with halo/chat/abs/kanidm/etc.
   Scribe must not buffer book files in RAM. All large IO is streamed —
   CDN → press → NAS — via `tokio::io::copy` over reqwest byte streams.
@@ -45,7 +69,10 @@ Per-area instructions in `backend/CLAUDE.md`, `press/CLAUDE.md`,
   per tick — never a full library walk on the timer.
 - **Design system.** Tokens copied verbatim from halo's `themes.ts`. Don't
   fork — when halo evolves, copy across so the family stays aligned. Only
-  intentional divergence is `Wordmark.tsx` (quill stroke + dot).
+  intentional divergence is `Wordmark.tsx`: a closed-book outline with an accent
+  dot and audio ripples, and the text _the path of the righteous scribe._ (Pulp
+  Fiction's Ezekiel 25:17 speech), which collapses to `scribe.` on narrow screens
+  the way chat's `royale with chat.` does.
 
 ## Working on this repo
 
@@ -57,6 +84,15 @@ Per-area instructions in `backend/CLAUDE.md`, `press/CLAUDE.md`,
   on every dev/build. Committed copy is a stub so a fresh clone type-checks
   before the plugin runs.
 - Use `DEV_AUTH=1` locally — kanidm not required.
+
+## Known gaps
+
+- `backend/src/routes.rs` sends account refresh and deregister to the shim without
+  `SCRIBE_SHIM_TOKEN`, so both fail when `SHIM_TOKEN` is set.
+- The per-profile `poll_interval_min` setting is stored but the poller reads only the env
+  value.
+- An importer for local AAX files (OpenAudible-style) is the next big feature.
+- The raspi repo's `tasks/hardening.py` has no UFW rule for a remote press (port 3003).
 
 ## Out of scope (for now)
 

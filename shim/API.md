@@ -1,14 +1,17 @@
-# shim API contract (draft, task #1)
+# shim API contract
 
-Python FastAPI sidecar wrapping `mkb79/audible` (≥ Jan 2026 release). Loopback `127.0.0.1:3004`. JSON in/out. The Pi loopback bind is the primary access control. Optionally, setting `SHIM_TOKEN` requires `Authorization: Bearer <token>` on every request except `/health` (returns 401 otherwise) — defense-in-depth for the Audible-credential endpoints. The Rust app caller is trusted and sends the token via `SCRIBE_SHIM_TOKEN`.
+The shim is a Python FastAPI service that wraps `mkb79/audible`. It speaks JSON on port 3004, and the backend is its only client.
 
-All Audible-side state (tokens, RSA private key, cookies) lives in encrypted files on disk under `/var/lib/shim/accounts/`. Passphrase from `/etc/secrets/shim.env`.
+- **Access.** Binding to loopback is the primary control. With `SHIM_TOKEN` set, every request except `/health` needs `Authorization: Bearer <token>` and gets 401 otherwise. The backend sends the token from `SCRIBE_SHIM_TOKEN`.
+- **Storage.** All Audible state (tokens, RSA private key, cookies) lives in one encrypted file per account, `$SHIM_DATA_DIR/accounts/<account_id>.json`. `SHIM_PASSPHRASE` is the encryption secret.
+
+The other settings are in [Configuration](../docs/configuration.md#shim).
 
 ---
 
 ## Account model
 
-Multiple accounts. Each scoped by `account_id = sha256(region + ":" + email)[:16]`.
+The shim holds any number of accounts. Each is scoped by `account_id = sha256(locale + ":" + customer_id)[:16]`, which is 16 hex characters. The customer id comes from Amazon after the login.
 
 Auth file fields (mirrors `mkb79/audible.Authenticator.to_dict()`):
 
@@ -43,22 +46,27 @@ List local accounts.
 
 ```json
 → 200 [
-  { "account_id": "ab12cd34", "locale": "us", "email_masked": "j***@example.com",
+  { "account_id": "ab12cd34ef567890", "locale": "us", "email_masked": "j***@example.com",
     "customer_name": "Jane Doe", "expires_at": 1748567890,
     "needs_refresh": false, "needs_relogin": false }
 ]
 ```
 
+`needs_relogin` is always `false` here. Only a failed `/refresh` sets it. An account file that can't be read, for example because the passphrase is wrong, is left out of the list and logged.
+
 ### `POST /login/start`
 Begin interactive login. Uses `from_login_external` flow — most robust for current Amazon push-approval default.
 
 ```json
-← { "locale": "us", "email": "j@example.com", "with_username": false }
+← { "locale": "us", "with_username": false }
 
 → 200 { "session_id": "uuid",
         "open_url": "https://amazon.com/ap/signin?openid....",
-        "instructions": "Open URL in browser. Sign in. Approve push notification. Paste final redirect URL back." }
+        "instructions": "Open the URL in a browser. ..." }
+→ 502 { "error": "timeout_building_oauth_url" | "login_start_failed", "detail": "..." }
 ```
+
+An `email` field is accepted and ignored. The session expires after 15 minutes without a `/login/finish`.
 
 ### `POST /login/finish`
 User pasted the redirect URL after Amazon completed.
@@ -67,19 +75,30 @@ User pasted the redirect URL after Amazon completed.
 ← { "session_id": "uuid",
     "redirect_url": "https://amazon.com/ap/maplanding?openid.oa2.authorization_code=..." }
 
-→ 200 { "account_id": "ab12cd34", "customer_name": "Jane Doe", "locale": "us" }
-→ 400 { "error": "code_missing", "detail": "..." }
+→ 200 { "account_id": "ab12cd34ef567890", "customer_name": "Jane Doe", "locale": "us" }
+→ 400 { "error": "unknown_session" | "login_failed" | "session_already_finished" | "no_result", "detail": "..." }
 ```
+
+`login_failed` also covers a missing `SHIM_PASSPHRASE`, because the account file is written at this point.
 
 ### `POST /login/cancel`
 Drop session_id state. Idempotent.
+
+```json
+← { "session_id": "uuid" }
+
+→ 200 { "cancelled": true }    // false for an unknown session
+```
 
 ### `POST /accounts/{account_id}/deregister`
 Revoke device with Amazon + delete local file.
 
 ```json
 → 200 { "deregistered": true }
+→ 502 { "error": "deregister_failed", "detail": "..." }
 ```
+
+The local file is kept when Amazon refuses.
 
 ### `POST /accounts/{account_id}/refresh`
 Force `refresh_access_token(force=True)`. Returns new expiry.
@@ -92,7 +111,7 @@ Force `refresh_access_token(force=True)`. Returns new expiry.
 ### `GET /accounts/{account_id}/library`
 List the account's library.
 
-Query: `page` (default 1), `num_results` (default 50, max 1000), `status` (`Active`|`Revoked`, default both).
+Query: `page` (default 1), `num_results` (default 50, max 1000), `status` (`Active`|`Revoked`, default both). Upstream errors return 502 `library_failed`.
 
 ```json
 → 200 {
@@ -112,7 +131,7 @@ Query: `page` (default 1), `num_results` (default 50, max 1000), `status` (`Acti
       "language": "english",
       "cover_url": "https://m.media-amazon.com/.../cover.jpg",
       "is_aaxc": true,
-      "is_aax": false,
+      "is_aax": false,                        // always false
       "is_listenable": true,
       "purchase_date": "2024-04-01T00:00:00Z",
       "status": "Active",
@@ -131,16 +150,19 @@ Underlying: `POST /1.0/content/{asin}/licenserequest` body:
 ```json
 { "quality": "High",
   "consumption_type": "Download",
-  "response_groups": "chapter_info,content_reference,certificate" }
+  "drm_type": "Adrm",
+  "response_groups": "chapter_info,content_reference,certificate",
+  "supported_media_features": {
+    "codecs": ["mp4a.40.2", "mp4a.40.42", "ec+3", "ac-4"],
+    "drm_types": ["Adrm"] } }
 ```
 
-Shim post-processes `license_response` with `AESCipher.decrypt_voucher(device_serial, customer_id, device_type, asin, encrypted)` (mkb79 does this internally) and returns:
+The shim decrypts the licence with mkb79's `audible.aescipher.decrypt_voucher_from_licenserequest` and returns:
 
 ```json
 → 200 {
   "asin": "B0...",
   "content_url": "https://download.audible.com/...AAX",
-  "content_format": "mpeg",
   "codec": "mp4a.40.2",
   "key": "0123456789abcdef0123456789abcdef",   // 32 hex, AES-128 key
   "iv":  "fedcba9876543210fedcba9876543210",   // 32 hex
@@ -148,12 +170,14 @@ Shim post-processes `license_response` with `AESCipher.decrypt_voucher(device_se
     { "title": "Chapter 1", "length_ms": 1234567, "start_offset_ms": 0 }
   ],
   "runtime_length_ms": 17280000,
-  "cover_url": "https://.../cover.jpg",
+  "cover_url": null,                           // always null, covers come from /library
   "refresh_date": "2026-08-21T00:00:00Z"
 }
-→ 410 { "error": "expired", "detail": "license refresh required" }
-→ 403 { "error": "not_owned" }
+→ 410 { "error": "license_not_granted", "detail": "<status>: <message>" }
+→ 502 { "error": "voucher_failed" | "decrypt_helper_missing", "detail": "..." }
 ```
+
+410 means that Audible refused the licence, for example because the title left the Plus catalogue. The backend treats it as final and doesn't retry.
 
 ### `GET /accounts/{account_id}/books/{asin}/metadata`
 Chapter info + extended metadata (separate endpoint, useful when voucher already cached).
@@ -162,80 +186,65 @@ Underlying: `GET /1.0/content/{asin}/metadata?response_groups=chapter_info&chapt
 
 ```json
 → 200 { "chapters": [...], "runtime_length_ms": ..., "is_brand_intro_present": true }
+→ 502 { "error": "metadata_failed", "detail": "..." }
 ```
 
 ### `GET /accounts/{account_id}/books/{asin}/pdf`
-Returns supplemental PDF URL if attached, else 404.
-
-```json
-→ 200 { "url": "https://.../book.pdf", "filename": "book.pdf" }
-→ 404
-```
+Not implemented. Always returns 404 `pdf_not_implemented`.
 
 ---
 
 ## Shared error shape
 
+Errors are wrapped in FastAPI's `detail` key. The examples above show only the inner object.
+
 ```json
-{ "error": "snake_case_code", "detail": "human readable", "needs_relogin": false }
+{ "detail": { "error": "snake_case_code", "detail": "human readable", "needs_relogin": false } }
 ```
 
+The missing or wrong `SHIM_TOKEN` is the exception, with `{ "error": "unauthorized" }` and no wrapper. For upstream errors, `detail` is only the class name of the Python exception. The full message goes to the shim's log, because it can contain tokens or signed URLs. Login errors carry the message itself.
+
 Status codes:
-- 200 — ok
-- 400 — bad input
-- 401 — token invalid, includes `needs_relogin`
-- 403 — owned-by-different-account or marketplace mismatch
-- 404 — unknown asin / unknown account
-- 410 — voucher/content expired, refresh + retry
-- 502 — Amazon/Audible upstream error (passes through detail)
-- 503 — shim busy / rate-limited
+- 200: ok
+- 400: the login could not be finished
+- 401: wrong bearer token, or `refresh_failed` with `needs_relogin: true`
+- 404: unknown account (`unknown_account`), or `/pdf`
+- 410: Audible refused the licence
+- 422: malformed request (FastAPI's own validation)
+- 502: Amazon or Audible error
 
 ---
 
 ## Sequencing for scribe
 
 ```
-boot:
-  GET /health → ready
-  GET /accounts → know what's logged in
-
-new account flow:
-  user picks region + types email
-  POST /login/start → open_url
-  show open_url to user, instruction copy
-  user pastes redirect URL
+new account:
+  user picks a region
+  POST /login/start → open_url + instructions, shown to the user
+  user pastes the redirect URL
   POST /login/finish → account_id
   GET /accounts/{id}/library → fill scribe.db
 
 download a book:
   GET /accounts/{id}/books/{asin}/voucher
-  POST to scribe-press with { content_url, key, iv, chapters, cover_url, filename }
-  press streams fMP4 back
-  scribe pipes to NAS
+  POST to press with { content_url, drm, asin, title, ... }
+  scribe streams the result to the NAS
 
 periodic:
-  for each account whose `expires_at - now < 5min`:
-    POST /accounts/{id}/refresh
+  GET /accounts/{id}/library with a small num_results, newest first
 ```
 
----
-
-## Not handled by shim (lives in scribe Rust)
-
-- SQLite persistence of books / jobs
-- Polling cadence for new books (default 5 min, configurable, smart-backoff overnight)
-- NAS filesystem ops — TWO separate trees:
-    - `SCRIBE_LIBRARY_DIR=/mnt/audiobooks/library` → `Author/Title/Title.m4b` (ABS reads this)
-    - `SCRIBE_ORIGINAL_DIR=/mnt/audiobooks/original` → `Author/Title/Title.aaxc` (untouched Audible download, ABS never sees it)
-- ffmpeg / streaming pipe (delegated to scribe-press)
-- filename canonicalization (port from OA FileDestination.java)
-- UI state, OIDC session, per-user data isolation
-- worker (press) orchestration + auth
-- audiobookshelf rescan trigger after M4B write (`POST {ABS_URL}/api/libraries/{id}/scan`)
+Access tokens live about 60 minutes. `POST /accounts/{id}/refresh` is for a user's explicit request, and the polling loop doesn't call it.
 
 ---
 
-## scribe-press contract addendum (added during task #5)
+## Not handled by shim
+
+The backend owns the database, the polling schedule, the NAS paths and file names, sign-in and per-user isolation, and the audiobookshelf rescan. Press owns the download and ffmpeg. The pipeline is described in [CLAUDE.md](../CLAUDE.md).
+
+---
+
+## DRM field in press jobs
 
 The press worker accepts both modern AAXC and legacy AAX DRM. The `drm`
 field is a tagged union:
@@ -250,13 +259,6 @@ decrypt any AAX file purchased by a given Audible account. mkb79
 exposes it via `auth.activation_bytes` once an account is registered.
 
 `content_url` accepts `https://` (Audible CDN) or `file://` (local
-path on the press host, used for testing against the OpenAudible backlog
-without going through the CDN). file:// short-circuits the download
-step — same bytes copied into the job dir.
-
-## Open questions for next task
-
-- **Push-approval-only accounts**: confirm `from_login_external` is robust. If Amazon presents CAPTCHA mid-flow, that's still on Amazon's page in the user's browser — should "just work". Verify on real account during smoke test (task #14).
-- **chapter source**: prefer chapters from licenserequest (one round-trip). Fall back to /metadata if response_groups doesn't return chapter_info for that title.
-- **Refresh cadence**: 60-min access_token. Naive: refresh on every API call if `expires_at - now < 60s`. Lazy. mkb79 may already do this automatically — verify, drop our own refresh logic if so.
-- **device_serial**: stored where? mkb79 derives from registration response. Verify present in `device_info` for AAXC decrypt input.
+path on the press host, for local testing without the CDN). Press rejects
+`file://` unless `PRESS_ALLOW_FILE_URL=1`, because it lets a job read any
+file on the press host.
