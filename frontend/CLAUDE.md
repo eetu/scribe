@@ -26,7 +26,7 @@ src/
 │   ├── __root.tsx          layout — sidebar + outlet, wrapped in <LoginGate>
 │   └── index.tsx           landing
 └── components/
-    ├── Wordmark.tsx        brand mark — quill stroke + accent dot, "scribe."
+    ├── Wordmark.tsx        brand mark — closed book, accent dot, audio ripples
     └── LoginGate.tsx       401 → "sign in" button → /auth/login
 ```
 

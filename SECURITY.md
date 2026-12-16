@@ -18,15 +18,18 @@ silently leaking secrets.
 
 - **Per-user isolation.** Each kanidm `sub` maps to one `profile`; Audible
   accounts, books, and jobs are scoped through `accounts.profile_id`. Every
-  data query joins through it — no admin role, no shared state. Cross-user
-  reads were audited and closed (e.g. `book_cover` is auth-gated and
-  ownership-scoped).
+  data query in the backend joins through it — no admin role, no shared
+  state. Cross-user reads were audited and closed (e.g. `book_cover` is
+  auth-gated and ownership-scoped). `shelf` is the exception: it has no
+  notion of profiles, so its one key opens the books of every user. The
+  backend shows that key to everyone who signs in.
 
 - **Sessions.** A signed cookie (`SESSION_KEY`, HMAC) carries `sub|email`;
   no server-side session store. The backend **fails closed**: it refuses to
   boot with `DEV_AUTH=0` and no `SESSION_KEY`, because a predictable key
   would let anyone forge a session. Under `DEV_AUTH=1` a random per-boot key
-  is used (sessions drop on restart). Cookies are `Secure` + `HttpOnly` +
+  is used (sessions drop on restart), and anyone who can reach the backend
+  can sign in as any user, so it must never be set on a server. Cookies are `Secure` + `HttpOnly` +
   `SameSite=Lax` in prod.
 
 - **OIDC.** Discovery is lazy + self-healing (kanidm may boot after scribe);
@@ -36,16 +39,25 @@ silently leaking secrets.
 
 - **Inter-service auth.**
   - `press` (ffmpeg worker): `PRESS_TOKEN` bearer on every route but
-    `/health`. `file://` content URLs are rejected unless
+    `/health`. Press does **not** fail closed: without `PRESS_TOKEN` it
+    starts, logs a warning and accepts every request. `file://` content URLs are rejected unless
     `PRESS_ALLOW_FILE_URL=1` (dev-only).
-  - `shim`: loopback bind is the primary control; an optional `SHIM_TOKEN`
+  - `shim`: loopback bind is the primary control. It is the default when
+    the shim runs directly, but the container image listens on `0.0.0.0`,
+    so a deployment must set `SHIM_HOST=127.0.0.1` or keep the port
+    unpublished. An optional `SHIM_TOKEN`
     bearer (sent by the backend via `SCRIBE_SHIM_TOKEN`) is required on every
     route but `/health` — defense-in-depth for a firewall slip / sidecar
     escape.
   - `shelf` (read-only ABS-compat): `SHELF_API_KEY` bearer. The `?token=`
     query form is accepted **only** on the audio-stream route (AVFoundation
     can't set a header on a media URL); all JSON/metadata routes are
-    header-only so the key stays out of access logs.
+    header-only so the key stays out of access logs. `/ping` and the cover
+    route need no key.
+  - `backend` → `press`: `/internal/aaxc/{token}` serves an encrypted
+    original while a book is being converted again. The random token in the
+    path is its only protection, and it is revoked when the job ends. The
+    key to decrypt the file is never part of the URL.
 
 - **Two NAS trees.** `SCRIBE_LIBRARY_DIR` (canonical M4B, scanned by
   audiobookshelf) and `SCRIBE_ORIGINAL_DIR` (untouched downloads + voucher
@@ -63,6 +75,10 @@ committed): `SESSION_KEY`, `SHIM_PASSPHRASE`, `SHIM_TOKEN`, `PRESS_TOKEN`,
 `SHELF_API_KEY`, `SCRIBE_SHIM_TOKEN`, `OIDC_CLIENT_SECRET`, `ABS_TOKEN`. The
 `.env.example` files hold placeholders only; `.env`, `*.db*`, and the shim
 account/data dirs are gitignored. Containers run as a non-root UID.
+
+scribe also writes secrets of its own: each `.scribe.json` file in
+`SCRIBE_ORIGINAL_DIR` holds the key and IV of the book beside it, in
+plaintext. Anyone who can read that folder can decrypt the originals.
 
 ## Accepted risks
 
@@ -92,7 +108,7 @@ anyone with the source.
 
 - **Why accepted:** it's a local-dev convenience; production sets
   `SHIM_PASSPHRASE` (from the secret store) and never `SHIM_DEV`.
-- **Operator action:** never set `SHIM_DEV=1` on the Pi. If a dev box ever
+- **Operator action:** never set `SHIM_DEV=1` on a server. If a dev box ever
   linked a *real* Audible account, treat those `data/accounts/*.json` as
   compromised — deregister + re-link under a real passphrase.
 

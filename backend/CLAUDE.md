@@ -41,47 +41,21 @@ Mirrors `router()` in `src/routes.rs` — keep them in step.
 | GET | `/internal/aaxc/{token}` | local AAXC bytes for press; one-shot path token, no session. Range-aware (206 + `Content-Range`) because press sizes the file with a `bytes=0-0` probe |
 | * | anything else | SPA fallback — `ServeDir` over `STATIC_DIR`, `index.html` for unknown paths |
 
-## SQLite schema (initial)
+## SQLite schema
 
-```sql
-CREATE TABLE accounts (
-  id TEXT PRIMARY KEY,            -- shim's account_id
-  locale TEXT NOT NULL,
-  email_masked TEXT NOT NULL,
-  customer_name TEXT,
-  last_synced_at INTEGER,
-  user_sub TEXT NOT NULL          -- OIDC subject — per-user isolation
-);
+`SCHEMA` in `src/db.rs` is the source of truth, and the migrations for older databases are
+next to it.
 
-CREATE TABLE books (
-  asin TEXT NOT NULL,
-  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  subtitle TEXT,
-  authors_json TEXT NOT NULL,
-  narrators_json TEXT NOT NULL,
-  series_title TEXT,
-  series_sequence TEXT,
-  runtime_length_ms INTEGER,
-  cover_url TEXT,
-  status TEXT NOT NULL,            -- Active | Revoked
-  purchase_date TEXT,
-  first_seen_at INTEGER NOT NULL,
-  PRIMARY KEY (asin, account_id)
-);
+| Table | Key | Holds |
+|---|---|---|
+| `profile` | `id`, unique `user_sub` | one row per OIDC subject |
+| `profile_settings` | `(profile_id, key)` | per-user overrides |
+| `accounts` | `id` (shim's `account_id`) | Audible accounts, `profile_id` is the isolation boundary |
+| `books` | `(asin, account_id)` | library metadata, probed audio quality, chapters |
+| `jobs` | `id` (uuid) | downloads and the absolute paths of their files |
+| `removed_books` | `(asin, account_id)` | tombstones, so a leftover sidecar can't bring a book back |
 
-CREATE TABLE jobs (
-  id TEXT PRIMARY KEY,             -- uuid
-  asin TEXT NOT NULL,
-  account_id TEXT NOT NULL,
-  status TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL,
-  error TEXT,
-  m4b_path TEXT,
-  aaxc_path TEXT
-);
-```
+`shelf` reads `jobs.m4b_path` directly, so a changed path format breaks it.
 
 ## Polling loop
 
@@ -175,34 +149,10 @@ machinery that was already torn out.
 
 ## Environment
 
-| Var | Default | Purpose |
-|---|---|---|
-| `SCRIBE_DB_PATH` | `scribe.db` | SQLite file |
-| `SCRIBE_SHIM_URL` | `http://127.0.0.1:3004` | sidecar |
-| `SCRIBE_SHIM_TOKEN` | unset | optional shared-secret bearer for the shim (matches shim's `SHIM_TOKEN`); defense-in-depth over the loopback bind |
-| `SCRIBE_PRESS_URL` | unset | press worker base URL (loopback if co-located, else its LAN URL) |
-| `SCRIBE_PRESS_TOKEN` | unset | bearer for press auth |
-| `SCRIBE_SHELF_URL` | unset | shelf base URL; unset = shelf status hidden in the UI |
-| `SCRIBE_SHELF_API_KEY` | unset | shelf bearer key, surfaced on the settings page for clients to copy |
-| `SCRIBE_INTERNAL_URL` | unset | base URL press should call back on for `/internal/aaxc/{token}` |
-| `SCRIBE_LIBRARY_DIR` | `/mnt/audiobooks/library` | M4B output root |
-| `SCRIBE_ORIGINAL_DIR` | `/mnt/audiobooks/original` | untouched AAXC/AAX downloads from Audible |
-| `SCRIBE_COVERS_DIR` | `covers` | cached cover bytes (container sets `/data/covers`) |
-| `SCRIBE_POLL_INTERVAL_MIN` | `60` | base poll cadence in minutes |
-| `SCRIBE_POLL_JITTER_PERCENT` | `50` | uniform ± randomness on each interval |
-| `SCRIBE_POLL_ACTIVE_HOUR_START` | `7` | poll window start (local hour 0-23) |
-| `SCRIBE_POLL_ACTIVE_HOUR_END` | `23` | poll window end (local hour 0-23) |
-| `ABS_URL` | unset | audiobookshelf base URL |
-| `ABS_TOKEN` | unset | ABS API token |
-| `ABS_LIBRARY_ID` | unset | ABS library id to rescan |
-| `SCRIBE_FILENAME_TEMPLATE_M4B` | `{author?}/{series_title?}/[#{series_num} - ]{title}/{title}.m4b` | M4B path template — see filenaming.rs |
-| `SCRIBE_FILENAME_TEMPLATE_ORIGINAL` | `{author?}/{series_title?}/{title}-{asin}.aaxc` | original-file path template |
-| `SCRIBE_JOB_CONCURRENCY` | `1` | parallel ffmpeg jobs (leave at 1 on Pi; raise when press has more headroom) |
-| `SCRIBE_JOB_RETRY_MAX` | `3` | transient-failure retry cap |
-| `SCRIBE_AUTO_ENQUEUE` | `0` | poller auto-queues new books on discovery; `0` = manual download only (default), `1` = production auto-sync. Cold-start with `1`: see "First deploy" below — every book in the linked accounts gets queued. |
-| `SCRIBE_JOB_INTERJOB_DELAY_S` | `60` | seconds the worker sleeps between jobs (mid-window inter-job pacing) |
-| `SCRIBE_JOB_INTERJOB_JITTER_PERCENT` | `50` | uniform ± randomness on each inter-job sleep |
-| `SCRIBE_SHUTDOWN_GRACE_S` | `9` | seconds to let in-flight requests finish after SIGTERM before force-exiting. Read by all three binaries (`shared/src/shutdown.rs`). Kept under podman's 10s stop timeout — raising it needs a matching `StopTimeout` in the quadlet or podman SIGKILLs mid-drain |
-| `SESSION_KEY` | _required if `DEV_AUTH=0`_ | 64-byte hex (`openssl rand -hex 64`). Boot fails without it in prod; random per-boot key under `DEV_AUTH=1` |
-| `DEV_AUTH` | `0` | dev login fallback |
-| `OIDC_ISSUER` / `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` / `OIDC_REDIRECT_URL` | unset | kanidm config |
+`docs/configuration.md` lists every variable with its default. Two need care on deploy:
+
+- `SCRIBE_SHUTDOWN_GRACE_S` (default 9, read by all three Rust binaries in
+  `shared/src/shutdown.rs`) stays under podman's 10 s stop timeout. Raising it needs a
+  matching `StopTimeout` in the quadlet, or podman SIGKILLs mid-drain.
+- The active polling hours use `chrono::Local`. The scratch image has no tzdata, so they are
+  UTC in the container.
