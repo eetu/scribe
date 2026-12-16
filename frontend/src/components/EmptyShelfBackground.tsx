@@ -42,9 +42,9 @@ function drawBook(
   env: GlyphEnv,
 ): void {
   const u = (size / 64) * 0.72; // viewBox unit → cell px
-  const X = (x: number): number => (x - 32) * u; // 32,32 is the viewBox centre
-  const Y = (y: number): number => (y - 32) * u;
-  const S = (n: number): number => n * u; // scale a length (stroke width, radius)
+  const px = (x: number): number => (x - 32) * u; // 32,32 is the viewBox centre
+  const py = (y: number): number => (y - 32) * u;
+  const len = (n: number): number => n * u; // scale a length (stroke width, radius)
 
   // Book outline, spine and ripples in the near-body foreground tint. igyb
   // pre-sets stroke/fill to the cell's accent, so override it here — otherwise
@@ -54,33 +54,33 @@ function drawBook(
   ctx.lineCap = "round";
 
   // Closed book outline (SVG rect 12,10 40×44 r2, stroke 3).
-  ctx.lineWidth = S(3);
+  ctx.lineWidth = len(3);
   ctx.beginPath();
-  ctx.roundRect(X(12), Y(10), S(40), S(44), S(2));
+  ctx.roundRect(px(12), py(10), len(40), len(44), len(2));
   ctx.stroke();
 
   // Spine groove (18,12 → 18,52, stroke 2.5).
-  ctx.lineWidth = S(2.5);
+  ctx.lineWidth = len(2.5);
   ctx.beginPath();
-  ctx.moveTo(X(18), Y(12));
-  ctx.lineTo(X(18), Y(52));
+  ctx.moveTo(px(18), py(12));
+  ctx.lineTo(px(18), py(52));
   ctx.stroke();
 
   // Two audio ripples opening right from the dot. Centres + half-angles derive
   // from the SVG arc endpoints (M34 27 A6 → 34 37, and M40 23 A11 → 40 41) so
   // the curvature matches the wordmark.
   ctx.beginPath();
-  ctx.arc(X(30.68), Y(32), S(6), -0.985, 0.985);
+  ctx.arc(px(30.68), py(32), len(6), -0.985, 0.985);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(X(33.68), Y(32), S(11), -0.958, 0.958);
+  ctx.arc(px(33.68), py(32), len(11), -0.958, 0.958);
   ctx.stroke();
 
   // Warm dot — the speaker cone, a faint hint of the family accent over the
   // surface so it stays a whisper rather than a loud orange.
   ctx.fillStyle = mix(env.palette.bg, env.palette.accent(0), 0.4);
   ctx.beginPath();
-  ctx.arc(X(27), Y(32), S(3.5), 0, Math.PI * 2);
+  ctx.arc(px(27), py(32), len(3.5), 0, Math.PI * 2);
   ctx.fill();
 }
 
