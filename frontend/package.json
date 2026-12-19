@@ -25,7 +25,7 @@
     "@anarkisti/biome-config": "^1.1.1",
     "@biomejs/biome": "^2.6.10",
     "@tanstack/router-plugin": "^1.170.1",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
